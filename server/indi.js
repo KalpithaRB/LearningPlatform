@@ -1,0 +1,25 @@
+require("dotenv").config();
+const { MongoClient } = require("mongodb");
+
+// Replace the placeholder with your Atlas connection string
+const uri =process.env.atlas_url;
+
+// Create a new MongoClient
+const client = new MongoClient(uri);
+
+async function run() {
+  try {
+    // Connect the client to the server (optional starting in v4.7)
+    await client.connect();
+    // Establish and verify connection
+    await client.db("admin").command({ ping: 1 });
+    console.log("Connected successfully to MongoDB Atlas!");
+  } catch (err) {
+    console.error("Connection failed", err);
+  } finally {
+    // Ensures that the client will close when you finish/error
+    await client.close();
+  }
+}
+
+run().catch(console.dir);
