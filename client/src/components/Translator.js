@@ -3,71 +3,69 @@ import axios from 'axios';
 
 const Translator = () => {
     const [text, setText] = useState('');
-    const [translated, setTranslated] = useState('');
-    const [lang, setLang] = useState('hi');
-    const [loading, setLoading] = useState(false); // Added this to track the API call
+  const [targetLang, setTargetLang] = useState('Hindi'); // Default language
+  const [result, setResult] = useState('');
+  const [loading, setLoading] = useState(false);
 
-    const handleTranslate = async () => {
-        if (!text) return alert("Please enter some text!");
-        
-        setLoading(true); // Start loading
-        try {
-            const res = await axios.post('http://localhost:5000/api/translate', {
-                text,
-                targetLang: lang
-            });
-            setTranslated(res.data.translatedText);
-        } catch (err) {
-            console.error(err);
-            alert("Translation failed. Check the server terminal!");
-        } finally {
-            setLoading(false); // Stop loading regardless of success or failure
-        }
-    };
+  const languages = ["Hindi", "Kannada", "Telugu", "Tamil", "English"];
 
-    return (
-        <div className="p-10 space-y-4">
-            <h1 className="text-3xl font-bold text-blue-900">AI Academic Translator</h1>
-            
-            <div className="flex flex-col gap-2">
-                <label className="font-semibold text-gray-700">Select Target Language:</label>
-                <select 
-                    className="border p-2 rounded w-48 shadow-sm"
-                    onChange={(e) => setLang(e.target.value)}
-                    value={lang}
-                >
-                    <option value="hi">Hindi</option>
-                    <option value="kn">Kannada</option>
-                    <option value="ta">Tamil</option>
-                    <option value="te">Telugu</option>
-                </select>
-            </div>
+  const handleTranslate = async () => {
+    if (!text.trim()) return alert("Please enter some text");
+    setLoading(true);
+    try {
+      const { data } = await axios.post('http://localhost:5000/api/translate', {
+        text,
+        targetLang
+      });
+      setResult(data.translatedText);
+    } catch (err) {
+      alert("Error translating. Check if your backend is running!");
+    }
+    setLoading(false);
+  };
 
-            <textarea 
-                className="border p-4 w-full h-40 rounded shadow-md focus:ring-2 focus:ring-blue-500 outline-none"
-                placeholder="Enter technical text (e.g., 'The laws of thermodynamics...')"
-                value={text}
-                onChange={(e) => setText(e.target.value)}
-            />
+  return (
+    <div style={{ padding: '40px', fontFamily: 'sans-serif', maxWidth: '600px', margin: '0 auto' }}>
+      <h1 style={{ textAlign: 'center' }}>Engineering Translator ⚙️</h1>
+      
+      <div style={{ marginBottom: '15px' }}>
+        <label><b>Select Target Language: </b></label>
+        <select 
+          value={targetLang} 
+          onChange={(e) => setTargetLang(e.target.value)}
+          style={{ padding: '5px', borderRadius: '5px', marginLeft: '10px' }}
+        >
+          {languages.map(lang => <option key={lang} value={lang}>{lang}</option>)}
+        </select>
+      </div>
 
-            <button 
-                onClick={handleTranslate} 
-                disabled={loading}
-                className={`px-6 py-2 rounded font-bold text-white transition-all ${
-                    loading ? "bg-gray-400 cursor-not-allowed" : "bg-blue-600 hover:bg-blue-700 shadow-lg"
-                }`}
-            >
-                {loading ? "Translating..." : "Translate Now"}
-            </button>
+      <textarea 
+        rows="6" 
+        style={{ width: '100%', padding: '10px', fontSize: '16px', borderRadius: '8px', border: '1px solid #ccc' }}
+        placeholder="Enter technical text (English or Local Language)..."
+        onChange={(e) => setText(e.target.value)}
+      />
 
-            {translated && (
-                <div className="mt-6 p-6 bg-white border-l-8 border-blue-900 shadow-xl rounded-r-lg">
-                    <h3 className="font-bold text-blue-900 mb-2 uppercase text-sm tracking-widest">Translation:</h3>
-                    <p className="text-xl text-gray-800 leading-relaxed">{translated}</p>
-                </div>
-            )}
+      <button 
+        onClick={handleTranslate} 
+        disabled={loading}
+        style={{ 
+          width: '100%', marginTop: '10px', padding: '12px', 
+          backgroundColor: '#007bff', color: 'white', border: 'none', 
+          borderRadius: '8px', cursor: 'pointer', fontSize: '16px' 
+        }}
+      >
+        {loading ? 'Translating Technical Specs...' : `Translate to ${targetLang}`}
+      </button>
+
+      {result && (
+        <div style={{ marginTop: '20px', background: '#e9ecef', padding: '20px', borderRadius: '8px', borderLeft: '5px solid #007bff' }}>
+          <h3 style={{ marginTop: 0 }}>Result for Engineering Student:</h3>
+          <p style={{ whiteSpace: 'pre-wrap', lineHeight: '1.6' }}>{result}</p>
         </div>
-    );
+      )}
+    </div>
+  );
 };
 
 export default Translator;
