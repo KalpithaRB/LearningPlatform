@@ -1,8 +1,10 @@
 import React, { useRef } from 'react';
 import Translator from './Translator';
+import { useNavigate } from 'react-router-dom';
 
 const LandingPage = ({ setView, lang, setLang, t, languages }) => { // added languages here
   const toolsRef = useRef(null);
+  const navigate = useNavigate();
 
   // Smooth scroll function
   const scrollToTools = () => {
@@ -14,25 +16,29 @@ const LandingPage = ({ setView, lang, setLang, t, languages }) => { // added lan
     title: "AI Translator",
     desc: "Convert complex engineering lectures into your mother tongue.",
     icon: "🤖",
-    path: "/", // This is the default route we set in App.js
+    target: 'translator', // Changed 'path' to 'target' to match the state names
+    route: "/translator" // This is the default route we set in App.js
   },
   {
     title: "Smart Glossary",
     desc: "Instant technical definitions with local language support.",
     icon: "📖",
-    path: "/glossary",
+    target: 'glossary',
+    route: "/glossary"
   },
   {
     title: "Quiz Forum",
     desc: "Test your knowledge and discuss with fellow students.",
     icon: "📝",
-    path: "/quiz",
+    target: 'quiz',
+    route: "/quiz"
   },
   {
     title: "Interactive Simulation",
     desc: "Visualize algorithms and data structures in action.",
     icon: "🚀",
-    path: "/simulation",
+    target: 'simulation',
+    route: "/simulation"
   }
 ];
 
@@ -43,7 +49,7 @@ const LandingPage = ({ setView, lang, setLang, t, languages }) => { // added lan
         <div className="container">
           <a className="navbar-brand fw-bold fs-3 italic" href="#">BhashaSetu</a>
           <div className="d-flex align-items-center gap-3">
-            <select 
+            {/* <select 
               className="form-select form-select-sm" 
               value={lang} 
               onChange={(e) => setLang(e.target.value)}
@@ -52,7 +58,7 @@ const LandingPage = ({ setView, lang, setLang, t, languages }) => { // added lan
               <option value="en">English</option>
               <option value="kn">ಕನ್ನಡ</option>
               <option value="hi">हिन्दी</option>
-            </select>
+            </select> */}
             <button onClick={scrollToTools} className="btn btn-light fw-bold px-4 rounded-pill">
               Explore Tools
             </button>
@@ -88,7 +94,10 @@ const LandingPage = ({ setView, lang, setLang, t, languages }) => { // added lan
                 <div 
                   className="card border-0 shadow-sm h-100 rounded-4 p-4 text-center hover-card"
                   style={{ cursor: 'pointer', transition: 'transform 0.3s' }}
-                  onClick={() => setView(tool.target)}
+                  onClick={() => {
+                    setView(tool.target); // 1. Updates the state to 'dashboard' mode
+                    navigate(tool.route); // 2. Specifically points the router to the right component
+                  }}
                 >
                   <div className="fs-1 mb-3">{tool.icon}</div>
                   <h3 className="fw-bold h4 mb-3">{tool.title}</h3>
@@ -102,38 +111,68 @@ const LandingPage = ({ setView, lang, setLang, t, languages }) => { // added lan
       </section>
 
       {/* Steps Section */}
-      <section className="py-5">
-        <div className="container">
-          <h2 className="text-center fw-bold mb-5">{t('section_how')}</h2>
-          <div className="row g-4 text-center">
-            <div className="col-md-3">
-              <div className="p-4 bg-white rounded-4 shadow-sm h-100">
-                <div className="fs-1 mb-3">🌍</div>
-                <h5 className="fw-bold">{t('step1_title')}</h5>
-                <p className="text-muted small">{t('step1_desc')}</p>
-              </div>
+      {/* Redesigned Learning Roadmap Section */}
+      <section className="py-5 bg-white">
+        <div className="container py-5">
+          <div className="text-center mb-5">
+            <h2 className="display-5 fw-bold text-dark">Master Concepts in 4 Steps</h2>
+            <p className="text-secondary">From "I don't get it" to "I can explain this" in your mother tongue.</p>
+            <div className="mx-auto bg-primary rounded-pill" style={{ width: '60px', height: '4px' }}></div>
+          </div>
+
+          <div className="row g-0 justify-content-center position-relative">
+            {/* The Connecting Line (Desktop Only) */}
+            <div className="position-absolute top-50 start-0 end-0 translate-middle-y d-none d-lg-block" 
+                 style={{ height: '2px', borderTop: '2px dashed #dee2e6', zIndex: 0 }}>
             </div>
-            <div className="col-md-3">
-              <div className="p-4 bg-white rounded-4 shadow-sm h-100">
-                <div className="fs-1 mb-3">📚</div>
-                <h5 className="fw-bold">{t('step2_title')}</h5>
-                <p className="text-muted small">{t('step2_desc')}</p>
+
+            {[
+              { 
+                step: "01", 
+                icon: "🌍", 
+                color: "bg-primary",
+                title: "Choose Your Language",
+                desc: "Switch between Kannada, Hindi, or English instantly to match your comfort level."
+              },
+              { 
+                step: "02", 
+                icon: "📚", 
+                color: "bg-success",
+                title: "Translate Lectures",
+                desc: "Paste complex English technical text and get a simplified explanation in your native tongue."
+              },
+              { 
+                step: "03", 
+                icon: "💡", 
+                color: "bg-warning",
+                title: "Visualize Logic",
+                desc: "Watch how algorithms move with our interactive simulators. No more blind memorization."
+              },
+              { 
+                step: "04", 
+                icon: "🏆", 
+                color: "bg-info",
+                title: "Test & Discuss",
+                desc: "Challenge yourself with quizzes and clear your doubts with peers in the discussion forum."
+              }
+            ].map((item, idx) => (
+              <div key={idx} className="col-md-3 position-relative" style={{ zIndex: 1 }}>
+                <div className="p-4 text-center">
+                  {/* Step Circle with Hover Effect */}
+                  <div className={`mx-auto ${item.color} text-white rounded-circle d-flex align-items-center justify-content-center shadow-lg mb-4`}
+                       style={{ width: '85px', height: '85px', fontSize: '2.2rem', transition: 'all 0.3s ease' }}>
+                    {item.icon}
+                  </div>
+                  
+                  {/* Content */}
+                  <div className="px-2">
+                    <div className="badge bg-light text-primary border border-primary mb-2">Step {item.step}</div>
+                    <h5 className="fw-bold mb-2">{item.title}</h5>
+                    <p className="text-muted small leading-relaxed">{item.desc}</p>
+                  </div>
+                </div>
               </div>
-            </div>
-            <div className="col-md-3">
-              <div className="p-4 bg-white rounded-4 shadow-sm h-100">
-                <div className="fs-1 mb-3">💡</div>
-                <h5 className="fw-bold">{t('step3_title')}</h5>
-                <p className="text-muted small">{t('step3_desc')}</p>
-              </div>
-            </div>
-            <div className="col-md-3">
-              <div className="p-4 bg-white rounded-4 shadow-sm h-100">
-                <div className="fs-1 mb-3">🏆</div>
-                <h5 className="fw-bold">{t('step4_title')}</h5>
-                <p className="text-muted small">{t('step4_desc')}</p>
-              </div>
-            </div>
+            ))}
           </div>
         </div>
       </section>
